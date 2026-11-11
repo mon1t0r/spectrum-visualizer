@@ -1,6 +1,7 @@
 CC:=gcc
-CFLAGS:=-Wall -Werror -Wno-long-long -ansi
-CLIBS:=-lm
+CFLAGS:=-Wall -Werror -Wno-long-long \
+		$(shell pkg-config --cflags libpipewire-0.3)
+CLIBS:=-lm $(shell pkg-config --libs libpipewire-0.3)
 
 TARGET:=spectrum-visualizer
 
