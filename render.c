@@ -31,6 +31,9 @@ int render_init(struct render_ctx *ctx)
                                         False);
     XSetWMProtocols(ctx->display, ctx->window, &ctx->wm_delete_window, 1);
 
+    /* TODO: */
+    XPending(ctx->display);
+
     return 0;
 }
 
