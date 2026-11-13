@@ -37,6 +37,7 @@ static void on_process(void *data)
 
     ((void) smp_cnt);
     ((void) ch_cnt);
+    printf("Sample count: %u, channel count: %u\n", smp_cnt, ch_cnt);
     printf("Sample: %f\n", smp[0]);
 
     /* End processing */
@@ -87,8 +88,8 @@ int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
     struct pw_properties *props;
     const struct spa_pod *params[1];
 
-    struct spa_pod_builder buf_builder =
-        SPA_POD_BUILDER_INIT(ctx->buf, sizeof(ctx->buf));
+    unsigned char buf[1024];
+    struct spa_pod_builder buf_builder;
 
     /* Initialize Pipewire */
     pw_init(argc, argv);
@@ -101,7 +102,7 @@ int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
 
     /* Initalize stream propertires */
     props = pw_properties_new(PW_KEY_MEDIA_TYPE, "Audio",
-                              PW_KEY_MEDIA_CATEGORY, "Capture"
+                              PW_KEY_MEDIA_CATEGORY, "Capture",
                               PW_KEY_MEDIA_ROLE, "Music",
                               NULL);
 
@@ -114,8 +115,10 @@ int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
     }
 
     /* Create new stream */
-    ctx->stream = pw_stream_new_simple(loop, "audio-capture", props,
+    ctx->stream = pw_stream_new_simple(loop, "spectrum-visualizer", props,
                                        &g_stream_events, ctx);
+
+    spa_pod_builder_init(&buf_builder, buf, sizeof(buf));
 
     /* Make one parameter with the supported formats. The SPA_PARAM_EnumFormat
      * id means that this is a format enumeration (of 1 value).
@@ -127,13 +130,14 @@ int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
     );
 
 
-    /* Connect the stream. Process function is called in a realtime thread */
+    /* Connect the stream. Process function will be running in the main thread,
+     * during audio_handle_event processing, so thread syncronization is not
+     * required. TODO: Make use of PW_STREAM_FLAG_RT_PROCESS */
     pw_stream_connect(ctx->stream,
                       PW_DIRECTION_INPUT,
                       PW_ID_ANY,
                       PW_STREAM_FLAG_AUTOCONNECT |
-                      PW_STREAM_FLAG_MAP_BUFFERS |
-                      PW_STREAM_FLAG_RT_PROCESS,
+                      PW_STREAM_FLAG_MAP_BUFFERS,
                       params,
                       sizeof(params) / sizeof(params[0]));
 

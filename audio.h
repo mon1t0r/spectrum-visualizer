@@ -9,7 +9,6 @@ struct audio_ctx {
     struct pw_stream *stream;
 
     /* Processing context */
-    unsigned char buf[1024];
     struct spa_audio_info format;
 };
 

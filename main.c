@@ -117,6 +117,8 @@ int main(int argc, char *argv[])
     res = EXIT_SUCCESS;
 
 exit:
+    printf("Exiting...\n");
+
     /* Close blocked signals fd */
     close(sig_fd);
 
