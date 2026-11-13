@@ -20,6 +20,8 @@ int main(int argc, char *argv[])
     struct pollfd poll_list[3];
     int i;
 
+    memset(&ctx, 0, sizeof(ctx));
+
     /* Initialize blocked signal set */
     sigemptyset(&sig_set);
     sigaddset(&sig_set, SIGINT);
@@ -28,7 +30,7 @@ int main(int argc, char *argv[])
     /* Block specified signals. This needs to be done before Pipewire
      * initialization, as it creates (multiple?) child threads, which must
      * inherit main thread proc mask in order to ignore signals */
-    res = sigprocmask(SIG_SETMASK, &sig_set, NULL);
+    res = pthread_sigmask(SIG_SETMASK, &sig_set, NULL);
     if(res < 0) {
         perror("sigprocmask()");
         return EXIT_FAILURE;

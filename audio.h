@@ -7,8 +7,10 @@
 struct audio_ctx {
     struct pw_main_loop *m_loop;
     struct pw_stream *stream;
+
+    /* Processing context */
+    unsigned char buf[1024];
     struct spa_audio_info format;
-    unsigned move:1;
 };
 
 int audio_init(struct audio_ctx *ctx, int *argc, char **argv[]);
