@@ -10,10 +10,7 @@ static void on_process(void *data)
     struct audio_ctx *ctx;
     struct pw_buffer *pw_buf;
     struct spa_buffer *buf;
-
-    float *smp;
-    unsigned int smp_cnt;
-    unsigned int ch_cnt;
+    struct audio_data audio_data;
 
     ctx = (struct audio_ctx *) data;
 
@@ -26,19 +23,17 @@ static void on_process(void *data)
     buf = pw_buf->buffer;
 
     /* Obtain samples pointer */
-    smp = buf->datas[0].data;
-    if(smp == NULL) {
+    audio_data.smp = buf->datas[0].data;
+    if(audio_data.smp == NULL) {
         return;
     }
 
     /* Determine sample count and channel count */
-    smp_cnt = buf->datas[0].chunk->size / sizeof(*smp);
-    ch_cnt = ctx->format.info.raw.channels;
+    audio_data.smp_cnt = buf->datas[0].chunk->size / sizeof(*audio_data.smp);
+    audio_data.ch_cnt = ctx->format.info.raw.channels;
 
-    ((void) smp_cnt);
-    ((void) ch_cnt);
-    printf("Sample count: %u, channel count: %u\n", smp_cnt, ch_cnt);
-    printf("Sample: %f\n", smp[0]);
+    /* Execute processing callback */
+    ctx->proc_cb(&audio_data, ctx->proc_cb_data);
 
     /* End processing */
     pw_stream_queue_buffer(ctx->stream, pw_buf);
@@ -82,7 +77,8 @@ static const struct pw_stream_events g_stream_events = {
     .process = on_process
 };
 
-int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
+int audio_init(struct audio_ctx *ctx, audio_proc_cb proc_cb,
+               void *proc_cb_data, int *argc, char **argv[])
 {
     struct pw_loop *loop;
     struct pw_properties *props;
@@ -90,6 +86,9 @@ int audio_init(struct audio_ctx *ctx, int *argc, char **argv[])
 
     unsigned char buf[1024];
     struct spa_pod_builder buf_builder;
+
+    ctx->proc_cb = proc_cb;
+    ctx->proc_cb_data = proc_cb_data;
 
     /* Initialize Pipewire */
     pw_init(argc, argv);

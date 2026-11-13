@@ -11,6 +11,21 @@ struct ctx {
     struct audio_ctx a_ctx;
 };
 
+static void proc_callback(const struct audio_data *a_data, void *cb_data)
+{
+    struct ctx *ctx;
+    struct render_data r_data;
+
+    ctx = (struct ctx *) cb_data;
+
+    printf("Val: %f\n", a_data->smp[0]);
+    printf("Sample count: %u, channel count: %u\n",
+           a_data->smp_cnt, a_data->ch_cnt);
+
+    r_data.val = 0;
+    render_display_data(&ctx->r_ctx, &r_data);
+}
+
 int main(int argc, char *argv[])
 {
     int res;
@@ -37,16 +52,16 @@ int main(int argc, char *argv[])
     }
 
     /* Initialize Pipewire */
-    res = audio_init(&ctx.a_ctx, &argc, &argv);
+    res = audio_init(&ctx.a_ctx, &proc_callback, &ctx, &argc, &argv);
     if(res < 0) {
-        fprintf(stderr, "Failed to initialize audio");
+        fprintf(stderr, "Failed to initialize audio\n");
         return EXIT_FAILURE;
     }
 
     /* Initialize XLib */
     res = render_init(&ctx.r_ctx);
     if(res < 0) {
-        fprintf(stderr, "Failed to initialize render");
+        fprintf(stderr, "Failed to initialize render\n");
         audio_destroy(&ctx.a_ctx);
         return EXIT_FAILURE;
     }
