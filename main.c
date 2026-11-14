@@ -13,20 +13,18 @@ struct ctx {
     struct proc_ctx p_ctx;
 };
 
-static void proc_callback(const struct audio_data *data_in, void *cb_data)
+static void
+audio_proc_callback(const struct audio_data *data_in, void *cb_data)
 {
     struct ctx *ctx;
-    struct audio_data data_out;
+    struct audio_data *data_out;
 
     ctx = (struct ctx *) cb_data;
 
-    printf("Val: %f\n", data_in->smp[0]);
-    printf("Sample count: %u, channel count: %u\n",
-           data_in->smp_cnt, data_in->ch_cnt);
-
-    proc_compute(&ctx->p_ctx, data_in, &data_out);
-
-    render_display_data(&ctx->r_ctx, &data_out);
+    data_out = proc_feed(&ctx->p_ctx, data_in);
+    if(data_out) {
+        render_display_data(&ctx->r_ctx, data_out);
+    }
 }
 
 int main(int argc, char *argv[])
@@ -55,7 +53,7 @@ int main(int argc, char *argv[])
     }
 
     /* Initialize Pipewire */
-    res = audio_init(&ctx.a_ctx, &proc_callback, &ctx, &argc, &argv);
+    res = audio_init(&ctx.a_ctx, &audio_proc_callback, &ctx, &argc, &argv);
     if(res < 0) {
         fprintf(stderr, "Failed to initialize audio\n");
         return EXIT_FAILURE;

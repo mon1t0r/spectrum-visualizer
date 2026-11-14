@@ -4,15 +4,19 @@
 #include "data.h"
 
 enum {
-    proc_buf_sz = 256
+    proc_buf_sz = 390 * 2
 };
 
 struct proc_ctx {
-    float buf[proc_buf_sz];
+    float buf_in[proc_buf_sz];
+    float buf_out[proc_buf_sz];
+    int buf_in_cnt;
+
+    struct audio_data data;
 };
 
-void proc_compute(struct proc_ctx *ctx, const struct audio_data *data_in,
-                  struct audio_data *data_out);
+struct audio_data *
+proc_feed(struct proc_ctx *ctx, const struct audio_data *data_in);
 
 #endif
 

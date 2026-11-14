@@ -133,6 +133,7 @@ static void
 render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
                     int ch)
 {
+    int ch_smp_cnt;
     int bin_w;
     int bin_h;
     int bin_base_y;
@@ -142,13 +143,15 @@ render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
     int bin_x;
     int bin_y;
 
-    bin_w = (window_width - graph_off * 2) / data->smp_cnt;
+    ch_smp_cnt = data->smp_cnt / data->ch_cnt;
+
+    bin_w = (window_width - graph_off * 2) / ch_smp_cnt;
     bin_h = (window_height - graph_off * 2 - graph_off * (data->ch_cnt - 1)) /
         data->ch_cnt;
     bin_base_y = graph_off + (bin_h + graph_off) * ch;
 
-    for(i = ch; i < data->smp_cnt; i += data->ch_cnt) {
-        smp = 1.0f - data->smp[i];
+    for(i = 0; i < ch_smp_cnt; i++) {
+        smp = 1.0f - data->smp[i * data->ch_cnt + ch];
 
         bin_x = graph_off + bin_w * i;
         bin_y = bin_base_y + (int) (bin_h * smp);
@@ -162,11 +165,13 @@ render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
 void
 render_display_data(struct render_ctx *ctx, const struct audio_data *data)
 {
+    int i;
 
     XClearWindow(ctx->display, ctx->window);
 
-    render_data_channel(ctx, data, 0);
-    render_data_channel(ctx, data, 1);
+    for(i = 0; i < data->ch_cnt; i++) {
+        render_data_channel(ctx, data, i);
+    }
 
     XSync(ctx->display, False);
 }

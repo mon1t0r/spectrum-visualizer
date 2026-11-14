@@ -28,9 +28,10 @@ static void on_process(void *data)
         return;
     }
 
-    /* Determine sample count and channel count */
+    /* Determine signal parameters */
     audio_data.smp_cnt = buf->datas[0].chunk->size / sizeof(*audio_data.smp);
     audio_data.ch_cnt = ctx->format.info.raw.channels;
+    audio_data.rate = ctx->format.info.raw.rate;
 
     /* Execute processing callback */
     ctx->proc_cb(&audio_data, ctx->proc_cb_data);
