@@ -4,12 +4,14 @@
 #include "data.h"
 
 enum {
-    proc_buf_sz = 390 * 2
+    /* Values are optimized for 2 channels */
+    proc_in_buf_sz = 1024 * 2,
+    proc_out_buf_sz = proc_in_buf_sz
 };
 
 struct proc_ctx {
-    float buf_in[proc_buf_sz];
-    float buf_out[proc_buf_sz];
+    float buf_in[proc_in_buf_sz];
+    float buf_out[proc_out_buf_sz];
     int buf_in_cnt;
 
     struct audio_data data;

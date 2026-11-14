@@ -3,8 +3,8 @@
 #include "render.h"
 
 enum {
-    window_width = 800,
-    window_height = 600,
+    window_width = 1280,
+    window_height = 720,
 
     graph_off = 10
 };
