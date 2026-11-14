@@ -12,7 +12,7 @@ CLIBS+=$(shell pkg-config --libs x11)
 
 TARGET:=spectrum-visualizer
 
-OBJS:=main.o audio.o render.o
+OBJS:=main.o audio.o render.o proc.o
 
 .PHONY: all clean
 

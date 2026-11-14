@@ -5,25 +5,28 @@
 
 #include "audio.h"
 #include "render.h"
+#include "proc.h"
 
 struct ctx {
     struct render_ctx r_ctx;
     struct audio_ctx a_ctx;
+    struct proc_ctx p_ctx;
 };
 
-static void proc_callback(const struct audio_data *a_data, void *cb_data)
+static void proc_callback(const struct audio_data *data_in, void *cb_data)
 {
     struct ctx *ctx;
-    struct render_data r_data;
+    struct audio_data data_out;
 
     ctx = (struct ctx *) cb_data;
 
-    printf("Val: %f\n", a_data->smp[0]);
+    printf("Val: %f\n", data_in->smp[0]);
     printf("Sample count: %u, channel count: %u\n",
-           a_data->smp_cnt, a_data->ch_cnt);
+           data_in->smp_cnt, data_in->ch_cnt);
 
-    r_data.val = 0;
-    render_display_data(&ctx->r_ctx, &r_data);
+    proc_compute(&ctx->p_ctx, data_in, &data_out);
+
+    render_display_data(&ctx->r_ctx, &data_out);
 }
 
 int main(int argc, char *argv[])

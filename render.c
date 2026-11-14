@@ -4,7 +4,9 @@
 
 enum {
     window_width = 800,
-    window_height = 600
+    window_height = 600,
+
+    graph_off = 10
 };
 
 static GC render_create_gc(Display *display, Window win, int scr_no)
@@ -127,11 +129,44 @@ int render_handle_event(struct render_ctx *ctx)
     return 0;
 }
 
-void
-render_display_data(struct render_ctx *ctx, const struct render_data *data)
+static void
+render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
+                    int ch)
 {
-    ((void) data);
-    XDrawLine(ctx->display, ctx->window, ctx->gc, 50, 0, 50, 200);
+    int bin_w;
+    int bin_h;
+    int bin_base_y;
+
+    int i;
+    float smp;
+    int bin_x;
+    int bin_y;
+
+    bin_w = (window_width - graph_off * 2) / data->smp_cnt;
+    bin_h = (window_height - graph_off * 2 - graph_off * (data->ch_cnt - 1)) /
+        data->ch_cnt;
+    bin_base_y = graph_off + (bin_h + graph_off) * ch;
+
+    for(i = ch; i < data->smp_cnt; i += data->ch_cnt) {
+        smp = 1.0f - data->smp[i];
+
+        bin_x = graph_off + bin_w * i;
+        bin_y = bin_base_y + (int) (bin_h * smp);
+
+        XDrawLine(ctx->display, ctx->window, ctx->gc,
+                  bin_x, bin_y,
+                  bin_x, bin_base_y + bin_h);
+    }
+}
+
+void
+render_display_data(struct render_ctx *ctx, const struct audio_data *data)
+{
+
+    XClearWindow(ctx->display, ctx->window);
+
+    render_data_channel(ctx, data, 0);
+    render_data_channel(ctx, data, 1);
 
     XSync(ctx->display, False);
 }

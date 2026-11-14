@@ -4,11 +4,7 @@
 #include <pipewire/pipewire.h>
 #include <spa/param/audio/format-utils.h>
 
-struct audio_data {
-    float *smp;
-    unsigned int smp_cnt;
-    unsigned int ch_cnt;
-};
+#include "data.h"
 
 typedef void (*audio_proc_cb)(const struct audio_data *, void *);
 
