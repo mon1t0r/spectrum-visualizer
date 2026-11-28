@@ -1,6 +1,9 @@
 CC:=gcc
-CFLAGS:=-Wall -Werror -Wno-long-long
+CFLAGS:=-Wall -Werror -Wno-long-long -O2
 CLIBS:=-lm
+
+# kissfft
+CFLAGS+=-Ikissfft/ -mtune=native -ffast-math -fomit-frame-pointer -unroll-loops
 
 # libpipewire
 CFLAGS+=$(shell pkg-config --cflags libpipewire-0.3)
@@ -10,9 +13,13 @@ CLIBS+=$(shell pkg-config --libs libpipewire-0.3)
 CFLAGS+=$(shell pkg-config --cflags x11)
 CLIBS+=$(shell pkg-config --libs x11)
 
-TARGET:=spectrum-visualizer
 
 OBJS:=main.o audio.o render.o proc.o
+# kissfft sources
+OBJS+=kissfft/kiss_fft.o
+
+
+TARGET:=spectrum-visualizer
 
 .PHONY: all clean
 
@@ -26,5 +33,4 @@ $(TARGET): $(OBJS)
 
 clean:
 	rm -rf $(TARGET) $(OBJS)
-
 

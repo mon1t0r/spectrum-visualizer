@@ -67,6 +67,15 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    /* Initialize kissfft */
+    res = proc_init(&ctx.p_ctx);
+    if(res < 0) {
+        fprintf(stderr, "Failed to initialize processing\n");
+        render_destroy(&ctx.r_ctx);
+        audio_destroy(&ctx.a_ctx);
+        return EXIT_FAILURE;
+    }
+
     /* Create blocked signals fd */
     sig_fd = signalfd(-1, &sig_set, 0);
 
@@ -138,7 +147,8 @@ exit:
     /* Close blocked signals fd */
     close(sig_fd);
 
-    /* Destroy Pipewire & XLib */
+    /* Destroy kissfft, Pipewire & XLib */
+    proc_destroy(&ctx.p_ctx);
     render_destroy(&ctx.r_ctx);
     audio_destroy(&ctx.a_ctx);
     return res;

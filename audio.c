@@ -129,7 +129,6 @@ int audio_init(struct audio_ctx *ctx, audio_proc_cb proc_cb,
         &SPA_AUDIO_INFO_RAW_INIT(.format = SPA_AUDIO_FORMAT_F32)
     );
 
-
     /* Connect the stream. Process function will be running in the main thread,
      * during audio_handle_event processing, so thread syncronization is not
      * required. TODO: Make use of PW_STREAM_FLAG_RT_PROCESS */
