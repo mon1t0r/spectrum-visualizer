@@ -1,10 +1,11 @@
-#include <stdio.h>
-
 #include "render.h"
 
+#include <stdio.h>
+#include <math.h>
+
 enum {
-    window_width = 1920,
-    window_height = 1080,
+    render_window_base_width = 1920,
+    render_window_base_height = 1080,
 
     graph_off = 10
 };
@@ -43,7 +44,10 @@ static Window render_create_window(Display *display, int scr_no)
     }
 
     win = XCreateSimpleWindow(display, root,
-                              0, 0, window_width, window_height, 0,
+                              0, 0,
+                              render_window_base_width,
+                              render_window_base_height,
+                              0,
                               BlackPixel(display, scr_no),
                               WhitePixel(display, scr_no));
     if(win == None) {
@@ -131,34 +135,44 @@ int render_handle_event(struct render_ctx *ctx)
 
 static void
 render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
-                    int ch)
+                    int ch, int win_width, int win_height)
 {
     int ch_smp_cnt;
-    int bin_w;
-    int bin_h;
-    int bin_base_y;
+    int graph_w;
+    int graph_h;
+    int graph_base_y;
 
     int i;
+    int smp_idx;
     float smp;
     int bin_x;
-    int bin_y;
+    int bin_y1;
+    int bin_y2;
 
     ch_smp_cnt = data->smp_cnt / data->ch_cnt;
 
-    bin_w = (window_width - graph_off * 2) / ch_smp_cnt;
-    bin_h = (window_height - graph_off * 2 - graph_off * (data->ch_cnt - 1)) /
+    graph_w = win_width - graph_off * 2;
+    graph_h = (win_height - graph_off * 2 - graph_off * (data->ch_cnt - 1)) /
         data->ch_cnt;
-    bin_base_y = graph_off + (bin_h + graph_off) * ch;
+    graph_base_y = graph_off + (graph_h + graph_off) * ch;
 
-    for(i = 0; i < ch_smp_cnt; i++) {
-        smp = 1.0f - data->smp[i * data->ch_cnt + ch];
+    for(i = 0; i < graph_w; i++) {
+        smp_idx = (int) ((i / (float) (graph_w - 1)) * ch_smp_cnt);
+        smp = 1.0f - data->smp[smp_idx * data->ch_cnt + ch];
 
-        bin_x = graph_off + bin_w * i;
-        bin_y = bin_base_y + (int) (bin_h * smp);
+        bin_x = graph_off + i;
+
+#ifdef SPECTRUM_PAIR
+        bin_y1 = graph_base_y + (int) (graph_h * 0.5 * smp);
+        bin_y2 = graph_base_y + (int) (graph_h * (1.0 - 0.5 * smp));
+#else
+        bin_y1 = graph_base_y + (int) (graph_h * smp);
+        bin_y2 = graph_base_y + graph_h;
+#endif
 
         XDrawLine(ctx->display, ctx->window, ctx->gc,
-                  bin_x, bin_y,
-                  bin_x, bin_base_y + bin_h);
+                  bin_x, bin_y1,
+                  bin_x, bin_y2);
     }
 }
 
@@ -166,11 +180,14 @@ void
 render_display_data(struct render_ctx *ctx, const struct audio_data *data)
 {
     int i;
+    XWindowAttributes win_attr;
+
+    XGetWindowAttributes(ctx->display, ctx->window, &win_attr);
 
     XClearWindow(ctx->display, ctx->window);
 
     for(i = 0; i < data->ch_cnt; i++) {
-        render_data_channel(ctx, data, i);
+        render_data_channel(ctx, data, i, win_attr.width, win_attr.height);
     }
 
     XSync(ctx->display, False);

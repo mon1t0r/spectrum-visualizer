@@ -21,6 +21,12 @@ OBJS+=kissfft/kiss_fft.o
 
 TARGET:=spectrum-visualizer
 
+
+ifeq ($(SPECTRUM_PAIR),1)
+CFLAGS+=-DSPECTRUM_PAIR
+endif
+
+
 .PHONY: all clean
 
 all: $(TARGET)

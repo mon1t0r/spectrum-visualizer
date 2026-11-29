@@ -7,8 +7,6 @@
 #define BUF_CH(buf, ch, ch_cnt, idx) \
     ((buf)[(idx) * (ch_cnt) + (ch)])
 
-#define AMPLITUDE_MODIFIER 1.0f
-
 static float cpx_abs(kiss_fft_cpx val)
 {
     return sqrt(val.r * val.r + val.i * val.i);
@@ -30,9 +28,9 @@ static void proc_compute_channel(struct proc_ctx *ctx, int ch)
 
     /* Extract output */
     for(i = 0; i < proc_fft_sz; i++) {
+        /* Amplitude spectrum */
         BUF_CH(ctx->buf_out, ch, ctx->data.ch_cnt, i) =
-            cpx_abs(ctx->buf_fft_out[i])
-            * AMPLITUDE_MODIFIER * 2.0f / proc_fft_sz;
+            cpx_abs(ctx->buf_fft_out[i]) * 2.0f / proc_fft_sz;
     }
 }
 
