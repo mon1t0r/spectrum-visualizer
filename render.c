@@ -162,7 +162,7 @@ render_data_channel(struct render_ctx *ctx, const struct audio_data *data,
 
         bin_x = graph_off + i;
 
-#ifdef SPECTRUM_PAIR
+#ifdef SPECTRUM_MIRROR
         bin_y1 = graph_base_y + (int) (graph_h * 0.5 * smp);
         bin_y2 = graph_base_y + (int) (graph_h * (1.0 - 0.5 * smp));
 #else

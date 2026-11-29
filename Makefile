@@ -22,8 +22,8 @@ OBJS+=kissfft/kiss_fft.o
 TARGET:=spectrum-visualizer
 
 
-ifeq ($(SPECTRUM_PAIR),1)
-CFLAGS+=-DSPECTRUM_PAIR
+ifeq ($(SPECTRUM_MIRROR),1)
+CFLAGS+=-DSPECTRUM_MIRROR
 endif
 
 
